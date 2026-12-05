@@ -9,51 +9,30 @@ class Day04 : Day(
     "Perilous Pier",
     session = Resources.resourceAsString("session.cookie")
 ) {
+    override fun part1(): Int = inputAsList.sumOf(::shortestSequenceOfInstructions)
 
-    // red (r),
-    // orange (o),
-    // yellow (y),
-    // green (g),
-    // blue (b),
-    // and violet (v).
-    val COLORS = "roygbv"
+    override fun part2(): Long =
+        shortestSequenceOfInstructions(inputAsList.joinToString("")).toLong()
 
-    fun shortestSequenceOfInstructions(barcode: String): Int {
-        for (i in barcode.indices) {
-            val extensionLength = if (barcode.length % (i + 1) == 0)
-                0
-            else {
-                (barcode.length.div(i + 1) + 1) * (i + 1)
-            }
-            val codes = barcode
-                .padEnd(extensionLength, '?')
-                .windowed(i + 1, i + 1)
-
-
-            val p = (0..i).all { j ->
-                val chars = codes.map { it[j] }
-                    .filter { it != '?' }
-                    .groupBy { it }
-
-                chars.keys.size <= 1
-            }
-
-            if (p) {
-                return i + 1
-            }
+    internal fun shortestSequenceOfInstructions(barcode: String): Int {
+        for (period in 1 until barcode.length) {
+            if (barcode.matchesPeriod(period)) return period
         }
-
         return barcode.length
     }
 
-    override fun part1(): Int {
-        val results = inputAsList.associateWith { barcode -> shortestSequenceOfInstructions(barcode) }
-
-        return results.values.sum()
-    }
-
-    override fun part2(): Long {
-        return 0
+    private fun String.matchesPeriod(period: Int): Boolean {
+        // Check only slots that occur at least twice in the printed barcode.
+        for (offset in 0 until minOf(period, length - period)) {
+            var knownColor = '?'
+            for (index in offset until length step period) {
+                val color = this[index]
+                if (color == '?') continue
+                if (knownColor != '?' && knownColor != color) return false
+                knownColor = color
+            }
+        }
+        return true
     }
 
 }

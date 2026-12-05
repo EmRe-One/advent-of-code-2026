@@ -21,7 +21,7 @@ const val SHOW_CHECKMARK_INSTEAD_OF_TIME_RANK = false
 val SOURCE_CODE_DIR = File(System.getProperty("user.dir") + "/advent-of-code-2026")
 val IMAGE_DIR = SOURCE_CODE_DIR.resolve("aoc_tiles")
 val SESSION_COOKIE_PATH = SOURCE_CODE_DIR.resolve("src/main/resources/session.cookie")
-val DAY_IMPLEMENTATION_DIR = SOURCE_CODE_DIR.resolve("src/main/kotlin/tr/emreone/adventofcode25/days")
+val DAY_IMPLEMENTATION_DIR = SOURCE_CODE_DIR.resolve("src/main/kotlin/tr/emreone/adventofcode26/days")
 val CACHE_DIR = SOURCE_CODE_DIR.resolve(".aoc_tiles_cache")
 
 val DAY_PATTERN = Regex("""Day(\d{2})\.kt""")
