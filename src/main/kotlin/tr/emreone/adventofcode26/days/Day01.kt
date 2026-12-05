@@ -11,10 +11,22 @@ class Day01 : Day(
 ) {
 
     override fun part1(): Int {
-        return 0
+        return inputAsList
+            .map { it.toInt() }
+            .groupBy { it }
+            .values
+            .sortedByDescending { it.size }
+            .take(3)
+            .fold(1) { a, b -> a * b.first() }
     }
 
     override fun part2(): Int {
-        return 0
+        return inputAsList
+            .map { it.toInt() }
+            .groupBy { it }
+            .values
+            .sortedBy { it.size }
+            .take(3)
+            .fold(1) { a, b -> a * b.first() }
     }
 }

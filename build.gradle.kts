@@ -87,7 +87,7 @@ tasks.register("prepareNextDay") {
 
     doFirst {
         day = properties["day"]?.toString()?.toInt() ?: 0
-        packageId = properties["packageId"]?.toString() ?: "tr.emreone.adventofcode25"
+        packageId = properties["packageId"]?.toString() ?: "tr.emreone.adventofcode26"
     }
 
     doLast {

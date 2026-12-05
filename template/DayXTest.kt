@@ -1,4 +1,4 @@
-package tr.emreone.adventofcode25.days
+package tr.emreone.adventofcode26.days
 
 import tr.emreone.kotlin_utils.Resources
 import tr.emreone.kotlin_utils.automation.solve
