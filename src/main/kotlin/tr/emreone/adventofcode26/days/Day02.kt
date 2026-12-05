@@ -3,78 +3,44 @@ package tr.emreone.adventofcode26.days
 import tr.emreone.kotlin_utils.Resources
 import tr.emreone.kotlin_utils.automation.Day
 
+private const val WAYPOINTS = "roygbv"
+
 class Day02 : Day(
     2,
     2026,
     "Fulminating Farmland",
     session = Resources.resourceAsString("session.cookie")
 ) {
-    // red (r),
-    // orange (o),
-    // yellow (y),
-    // green (g),
-    // blue (b),
-    // and violet (v)
-    val PATH = "roygbv"
+    override fun part1(): Int = countSteps(inputAsString)
 
-    override fun part1(): Int {
-        return countSteps(inputAsString)
+    override fun part2(): Int = maximizeSteps(inputAsString)
+
+    internal fun countSteps(program: String): Int {
+        var position = 0
+        var distance = 0
+        for (color in program) {
+            val next = waypointIndex(color)
+            val difference = next - position
+            distance += if (difference > 0) difference else difference + WAYPOINTS.length
+            position = next
+        }
+        return distance
     }
 
-    override fun part2(): Int {
-        return maximizeSteps(inputAsString)
+    internal fun maximizeSteps(program: String): Int {
+        // Each move loses its backward distance from a full lap. The total loss must
+        // reach the farthest required color in reverse, and visiting colors in that
+        // order (with duplicates together) attains that bound.
+        val loss = program.maxOfOrNull { color ->
+            (WAYPOINTS.length - waypointIndex(color)) % WAYPOINTS.length
+        } ?: 0
+        return program.length * WAYPOINTS.length - loss
     }
 
-    fun nextStep(currentPosition: Int, nextPosition: Int): Int {
-        return if (nextPosition == currentPosition) {
-            PATH.length
-        }
-        else if (nextPosition < currentPosition) {
-            PATH.length - currentPosition + nextPosition
-        }
-        else {
-            nextPosition - currentPosition
-        }
-    }
-
-    fun countSteps(program: String): Int {
-        var currentPosition = 0
-        var counter = 0
-
-        for (step in program.chars()) {
-            val nextPosition = PATH.indexOf(step.toChar())
-            if (nextPosition == -1) {
-                println("error")
-                break
-            }
-            counter += nextStep(currentPosition, nextPosition)
-            currentPosition = nextPosition
-        }
-
-        return counter
-    }
-
-    fun maximizeSteps(program: String): Int {
-        var currentPosition = 0
-        var counter = 0
-
-        val groupedProgram = program
-            .groupBy { it }
-            .map { it.key to it.value.size }
-            .toMap()
-
-        // sort to -> R O Y G B V
-        "rvbgyo".forEachIndexed { index, p ->
-            if (groupedProgram.containsKey(p)) {
-                val correctIndex = (PATH.length - PATH.indexOf(p)) % PATH.length
-                val nextStep = PATH.length - (currentPosition + correctIndex)
-                counter += nextStep + PATH.length * (groupedProgram[p]!! - 1)
-                println("Next path: ${p}, first ${nextStep} and then ${groupedProgram[p]!! - 1} times ${PATH.length}")
-                currentPosition = correctIndex
-            }
-        }
-
-        return counter
+    private fun waypointIndex(color: Char): Int {
+        val index = WAYPOINTS.indexOf(color)
+        require(index >= 0) { "Unknown waypoint color: '$color'" }
+        return index
     }
 
 }
