@@ -10,44 +10,46 @@ class Day03 : Day(
     "Foggy Forest",
     session = Resources.resourceAsString("session.cookie")
 ) {
+    private val forest by lazy { ForestSquares(inputAsList) }
 
-    override fun part1(): Int {
-        assert(inputAsList.isNotEmpty(), { "map is empty" })
-        assert(inputAsList.size == inputAsList.first().length, { "Map is not quadratic" })
-        val size = inputAsList.size
-
-        val indices = inputAsList.mapIndexedNotNull { y, line ->
-            val lines = line.mapIndexedNotNull { x, c ->
-                if (c == '#') {
-                    x to y
-                } else {
-                    null
-                }
-            }
-            lines.ifEmpty {
-                null
-            }
-        }.flatten()
-
-        val numberOfSquares = (0 until size).sumOf { y ->
-            (0 until size).sumOf { x ->
-                val maxLength = min(size - x, size - y)
-                // println("Checking $x $y with $maxLength")
-
-                (1 until maxLength).count { c ->
-                    (x to y) in indices
-                            && (x + c to y) in indices
-                            && (x + c to y + c) in indices
-                            && (x to y + c) in indices
-                }
-            }
+    internal class ForestSquares(private val rows: List<String>) {
+        init {
+            val width = rows.firstOrNull()?.length ?: 0
+            require(rows.all { it.length == width }) { "Forest rows must have equal width" }
         }
 
-        return numberOfSquares
+        private val treesByRow = rows.map { row -> row.indices.filter { row[it] == '#' }.toIntArray() }
+
+        fun count(includeTilted: Boolean): Long {
+            var squares = 0L
+            for (y in treesByRow.indices) {
+                for (x in treesByRow[y]) {
+                    // Use the topmost corner (leftmost on ties) and its edge to the right.
+                    // The rotated side moves left by dy, so dy cannot exceed x.
+                    val lastRightY = if (includeTilted) min(y + x, rows.lastIndex - 1) else y
+                    for (rightY in y..lastRightY) {
+                        val candidates = treesByRow[rightY]
+                        val match = candidates.binarySearch(x)
+                        val firstRight = if (match >= 0) match + 1 else -match - 1
+                        val dy = rightY - y
+                        val maxDx = rows.lastIndex - rightY
+                        for (i in firstRight until candidates.size) {
+                            val rightX = candidates[i]
+                            val dx = rightX - x
+                            if (dx > maxDx) break
+                            // Rotating (dx, dy) gives the offset (-dy, dx) to the other corners.
+                            if (rows[y + dx][x - dy] == '#' && rows[rightY + dx][rightX - dy] == '#') {
+                                squares++
+                            }
+                        }
+                    }
+                }
+            }
+            return squares
+        }
     }
 
-    override fun part2(): Long {
-        return 0
-    }
+    override fun part1(): Long = forest.count(includeTilted = false)
 
+    override fun part2(): Long = forest.count(includeTilted = true)
 }
